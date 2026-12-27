@@ -1,0 +1,8 @@
+{
+  "name": "ivy",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "test": "node test/vsetko.mjs"
+  }
+}
