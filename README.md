@@ -1,6 +1,6 @@
 # IVY
 
-Webová hra na učenie klavíra. Paličky padajú na klávesy, ktoré máš stlačiť. Hrá sa na displeji alebo na skutočnom klavíri cez mikrofón.
+Webová hra na učenie klavíra a gitary. Paličky ukazujú, ktorý kláves alebo ktorú strunu a pražec máš zahrať. Hrá sa na displeji alebo na skutočnom nástroji cez mikrofón. Gitara má aj ladičku.
 
 Hra: https://m-havranek.github.io/ivy/
 

@@ -4,7 +4,7 @@ export const tap = el => { const r = el.getBoundingClientRect(); q('#klav').disp
 export const cakane = () => [...document.querySelectorAll('.cakaj')].map(x => +x.dataset.m);
 export async function prstami(max) { const t = Date.now(); while (q('#hra') && Date.now() - t < max) { document.querySelectorAll('.cakaj').forEach(tap); await w(40); } return !q('#hra'); }
 let c, d;
-export async function umelyMik() { c = new AudioContext(); await c.resume(); d = c.createMediaStreamDestination(); navigator.mediaDevices.getUserMedia = async () => d.stream; }
+export async function umelyMik() { c = new AudioContext(); await c.resume(); d = c.createMediaStreamDestination(); navigator.mediaDevices.getUserMedia = async () => { d = c.createMediaStreamDestination(); return d.stream; }; }
 export function zazni(ms, trv = .5) { for (const m of ms) { const f = 440 * 2 ** ((m - 69) / 12); for (let k = 1; k <= 8; k++) { const o = c.createOscillator(), g = c.createGain(), t = c.currentTime; o.frequency.value = f * k; g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(.12 / k, t + .004); g.gain.exponentialRampToValueAtTime(.0001, t + trv); o.connect(g).connect(d); o.start(); o.stop(t + trv + .05); } } }
 export function subor(meno, data) { const i = q('#subor'), dt = new DataTransfer(); dt.items.add(new File([data], meno)); i.files = dt.files; i.dispatchEvent(new Event('change')); }
 export function midi() { const e = [0, 255, 81, 3, 7, 161, 32]; [[60, 64], [62], [64, 67], [66], [67, 72], [65], [64], [60]].forEach(a => { a.forEach(m => e.push(0, 144, m, 80)); a.forEach((m, i) => e.push(...(i ? [0] : [131, 96]), m, 0)); }); e.push(0, 255, 47, 0); return new Uint8Array([77, 84, 104, 100, 0, 0, 0, 6, 0, 0, 0, 1, 1, 224, 77, 84, 114, 107, 0, 0, 0, e.length, ...e]); }
