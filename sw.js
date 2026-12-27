@@ -1,4 +1,4 @@
-const V = 'ivy-2', SUBORY = ['./', 'index.html', 'styl.css', 'app.js', 'partia.js', 'postup.js', 'piesne.js', 'midi.js', 'prepis.js', 'ton.js', 'gitara.js', 'manifest.webmanifest', 'ikony/180.png', 'ikony/192.png'];
+const V = 'ivy-3', SUBORY = ['./', 'index.html', 'styl.css', 'app.js', 'partia.js', 'postup.js', 'piesne.js', 'midi.js', 'prepis.js', 'ton.js', 'gitara.js', 'manifest.webmanifest', 'ikony/180.png', 'ikony/192.png'];
 self.addEventListener('install', e => e.waitUntil(caches.open(V).then(c => c.addAll(SUBORY.map(u => new Request(u, { cache: 'reload' })))).then(() => self.skipWaiting())));
 self.addEventListener('activate', e => e.waitUntil(caches.keys().then(k => Promise.all(k.filter(x => x.startsWith('ivy-') && x !== V).map(x => caches.delete(x)))).then(() => self.clients.claim())));
 // Najprv sieť, bez internetu uložená kópia. Ukladá sa aj písmo.

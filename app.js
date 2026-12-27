@@ -70,7 +70,7 @@ function vyberObr() {
   const takty = tp && (t.takty[0] === t.takty[1] ? `ti nešiel takt ${t.takty[0] + 1}` : `ti nešli takty ${t.takty[0] + 1} až ${t.takty[1] + 1}`), meno = c => c >= casti(p).length ? 'celá' : `časť ${c + 1}`;
   kresli(`<main><header class="tmave plocha"><h1 style="font-size:36px">Čo si zahráš?</h1><div class="mriezka" role="group" aria-label="Nástroj">${b('nastroj', I.klavir + 'Klavír', '', `data-n="klavir" aria-pressed="${!gitara()}"`)}${b('nastroj', I.gitara + 'Gitara', '', `data-n="gitara" aria-pressed="${gitara()}"`)}</div><div class="mriezka" role="group" aria-label="Kde hráš">${b('miesto', I.mik + (gitara() ? 'Na gitare' : 'Na klavíri'), '', `data-m="klavir" aria-pressed="${S.miesto === 'klavir'}"`)}${b('miesto', I.displej + 'Na displeji', '', `data-m="displej" aria-pressed="${S.miesto === 'displej'}"`)}</div>${gitara() ? b('ladicka', I.ladicka + 'Naladiť gitaru', 'so') : ''}</header><div id="inst">${instal()}</div>
   <section class="losos plocha stlpec"><div><h2 style="font-size:28px">${tp ? 'Dnes stačí 5 minút' : 'Začni tu'}</h2><p>${e(p.nazov)}, ${tp ? `${meno(t.cast)}. Naposledy ${takty}.` : `${meno(dalsia)}.`}</p></div>${tp ? '' : urovne(p, u)}${tp ? b('tazke', t.cast >= casti(p).length ? 'Precvičiť pomalšie' : `Precvičiť časť ${t.cast + 1}`, 'pri') : b('priprava', `Pripraviť časť ${dalsia + 1}`, 'pri', `data-id="${e(p.id)}" data-c="${dalsia}"`)}</section>
-  <section class="plocha stlpec" style="gap:8px"><div class="spolu">${pole()}${b('nahrat', I.hore + 'Nahrať', 'so')}</div><div class="riadky">${vsetky().map(riadok).join('')}</div><div id="inst2">${instal2()}</div></section></main>`);
+  <section class="plocha stlpec" style="gap:8px"><div class="spolu">${pole()}${b('nahrat', I.hore + 'Nahrať', 'so')}</div><div class="riadky">${vsetky().map(riadok).join('')}</div><div style="margin-top:14px"><h2>Kde nájdeš ďalšie pesničky</h2><p class="male" style="margin:4px 0 6px">Stiahni si MIDI súbor a cez Nahrať ho pridaj sem.</p><div class="riadky">${stranky()}</div></div><div id="inst2">${instal2()}</div></section></main>`);
 }
 // ---------- inštalácia ----------
 let ponuka = null;
@@ -85,13 +85,25 @@ const instal2 = () => akoInst() && !instal() ? b('instUkaz', 'Nainštalovať apl
 function obnovInst() { if ($('#inst')) { $('#inst').innerHTML = instal(); $('#inst2').innerHTML = instal2(); } }
 addEventListener('beforeinstallprompt', ev => { ev.preventDefault(); ponuka = ev; obnovInst(); });
 addEventListener('appinstalled', () => { ponuka = null; obnovInst(); toast('IVY je nainštalovaná.'); });
+// ---------- stránky s pesničkami ----------
+// Bez hľadaného názvu vedú na úvod alebo zoznam stránky, s názvom rovno na výsledky.
+function stranky(q = '') {
+  const u = encodeURIComponent(q), G = gitara();
+  const W = [
+    ['BitMidi', 'Známe pesničky, MIDI', q ? `https://bitmidi.com/search?q=${u}` : 'https://bitmidi.com/'],
+    ['FreeMidi', 'Známe pesničky, MIDI', q ? `https://freemidi.org/search?q=${u}` : 'https://freemidi.org/'],
+    ['Mutopia', `Klasika${q ? '' : G ? ' pre gitaru' : ' pre klavír'}, voľné noty aj MIDI`, `https://www.mutopiaproject.org/cgibin/make-table.cgi?${q ? 'searchingfor=' + u : 'Instrument=' + (G ? 'Guitar' : 'Piano')}`],
+    ['MuseScore', 'Noty, na stiahnutie môže chcieť účet', q ? `https://musescore.com/sheetmusic?text=${u}` : 'https://musescore.com/sheetmusic'],
+  ];
+  if (G) W.unshift(['Classical Guitar MIDI', 'Klasická gitara, zoznam podľa autorov', 'https://www.classicalguitarmidi.com/']);
+  return W.map(w => `<a class="riadok" style="color:inherit;text-decoration:none" href="${w[2]}" target="_blank" rel="noopener noreferrer"><span><b>${w[0]}</b><span class="m">${w[1]}</span></span><span class="b ik">${I.von}</span></a>`).join('');
+}
 const bezD = s => s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
 function hladanieObr(q) {
-  const n = vsetky().filter(p => bezD(p.nazov + ' ' + p.autor).includes(bezD(q))), u = encodeURIComponent(q);
-  const W = [['musescore.com', 'Noty, MIDI môže chcieť účet', `https://musescore.com/sheetmusic?text=${u}`], ['bitmidi.com', 'MIDI súbory', `https://bitmidi.com/search?q=${u}`], ['imslp.org', 'Len noty, tie sa nahrať nedajú', `https://imslp.org/index.php?search=${u}`]];
+  const n = vsetky().filter(p => bezD(p.nazov + ' ' + p.autor).includes(bezD(q)));
   kresli(`${hlava('Hľadať pesničku')}<main><div class="plocha telo"><div class="spolu">${pole(q)}</div><div><h2>V tvojej knižnici</h2><div class="riadky">${n.map(riadok).join('') || '<p class="male" style="padding:12px 0">Túto pesničku tu nemáš. Skús stránky nižšie.</p>'}</div></div>
-  <div><h2>Stránky s notami a MIDI</h2><div class="riadky">${W.map(w => `<a class="riadok" style="color:inherit;text-decoration:none" href="${w[2]}" target="_blank" rel="noopener noreferrer"><span><b>${w[0]}</b><span class="m">${w[1]}</span></span><span class="b ik">${I.von}</span></a>`).join('')}</div></div>
-  <p class="pozn">Stránka sa otvorí na novej karte. Stiahni si MIDI a potom ho nahraj sem.</p></div><div class="plocha spodok">${b('nahrat', I.hore + 'Nahrať stiahnutý súbor', 'pri')}</div></main>`);
+  <div><h2>Stránky s notami a MIDI</h2><div class="riadky">${stranky(q)}</div></div>
+  <p class="pozn">Stránka sa otvorí na novej karte. Stiahni si odtiaľ MIDI a potom ho nahraj sem. Ak nič nenájde, skús názov po anglicky.</p></div><div class="plocha spodok">${b('nahrat', I.hore + 'Nahrať stiahnutý súbor', 'pri')}</div></main>`);
 }
 let odhad = null;
 function nahratieObr() {
@@ -322,6 +334,6 @@ const A = {
 function obnov(d) { const y = scrollY; pripravaObr(); scrollTo(0, y); app.querySelector(`[data-k="${d.k}"]${d.v ? `[data-v="${d.v}"]` : ''}`)?.focus({ preventScroll: true }); }
 document.addEventListener('click', ev => { const x = ev.target.closest('[data-a]'); if (x) A[x.dataset.a](x.dataset); });
 document.addEventListener('keydown', ev => { if (ev.key === 'Enter' && ev.target.id === 'q' && ev.target.value.trim()) hladanieObr(ev.target.value.trim()); if (ev.key === 'Escape' && hra) { if ($('#pauza')?.hidden === false) hra.pokracuj(); else hra.pauza(); } });
-document.addEventListener('search', ev => { if (ev.target.id === 'q' && ev.target.value.trim() && !$('.riadky a')) hladanieObr(ev.target.value.trim()); });
+document.addEventListener('search', ev => { if (ev.target.id === 'q' && ev.target.value.trim() && $('#inst')) hladanieObr(ev.target.value.trim()); });
 if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
 vyberObr();
